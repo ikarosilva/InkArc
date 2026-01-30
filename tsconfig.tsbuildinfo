@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/main.tsx","./src/pdfStore.ts","./src/store.ts","./src/types.ts","./src/vite-env.d.ts","./src/components/InkArcMark.tsx","./src/sections/Feeds.tsx","./src/sections/Library.tsx","./src/sections/Notes.tsx","./src/sections/Reader.tsx","./src/sections/Settings.tsx","./src/sections/SourcesTopics.tsx","./src/sections/SystemLogs.tsx"],"version":"5.6.3"}
