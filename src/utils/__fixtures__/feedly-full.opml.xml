@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="1.0">
+    <head>
+        <title>Ikaro subscriptions in feedly Cloud</title>
+    </head>
+    <body>
+        <outline text="Machine-learning" title="Machine-learning">
+            <outline type="rss" text="DeepMind " title="DeepMind " xmlUrl="https://deepmind.com/blog/feed/basic/" htmlUrl="https://deepmind.google/blog/"/>
+            <outline type="rss" text="NeurIPS Blog" title="NeurIPS Blog" xmlUrl="https://blog.neurips.cc/feed/" htmlUrl="https://blog.neurips.cc"/>
+            <outline type="rss" text="ScienceDirect Publication: Artificial Intelligence in Medicine" title="ScienceDirect Publication: Artificial Intelligence in Medicine" xmlUrl="http://rss.sciencedirect.com/publication/science/09333657" htmlUrl="https://www.sciencedirect.com/journal/artificial-intelligence-in-medicine"/>
+        </outline>
+        <outline text="Python" title="Python">
+            <outline type="rss" text="The PyCon US Blog" title="The PyCon US Blog" xmlUrl="http://pycon.blogspot.com/feeds/posts/default" htmlUrl="https://pycon.blogspot.com/"/>
+            <outline type="rss" text="Planet SciPy" title="Planet SciPy" xmlUrl="http://planet.scipy.org/atom.xml" htmlUrl="https://planet.scipy.org/"/>
+        </outline>
+        <outline text="Must Read" title="Must Read">
+            <outline type="rss" text="PhysioNet News" title="PhysioNet News" xmlUrl="http://www.physionet.org/feed.xml" htmlUrl="https://www.physionet.org/feed.xml"/>
+        </outline>
+        <outline text="Sports-medicine" title="Sports-medicine">
+            <outline type="rss" text="tandf: Journal of Sports Sciences: Table of Contents" title="tandf: Journal of Sports Sciences: Table of Contents" xmlUrl="http://www.tandfonline.com/action/showFeed?type=etoc&amp;feed=rss&amp;jc=rjsp20" htmlUrl="https://www.tandfonline.com/loi/rjsp20?af=R"/>
+            <outline type="rss" text="Most Recent Articles: BMC Sports Science, Medicine and Rehabilitation" title="Most Recent Articles: BMC Sports Science, Medicine and Rehabilitation" xmlUrl="http://www.biomedcentral.com/bmcsportsscimedrehabil/latest/rss" htmlUrl="https://bmcsportsscimedrehabil.biomedcentral.com"/>
+            <outline type="rss" text="Sports Science News -- ScienceDaily" title="Sports Science News -- ScienceDaily" xmlUrl="http://www.sciencedaily.com/rss/matter_energy/sports_science.xml" htmlUrl="https://www.sciencedaily.com/news/matter_energy/sports_science/"/>
+        </outline>
+        <outline text="Kaggle" title="Kaggle">
+            <outline type="rss" text="Kaggle" title="Kaggle" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCSNeZleDn9c74yQc-EKnVTA" htmlUrl="https://www.youtube.com/channel/UCSNeZleDn9c74yQc-EKnVTA"/>
+        </outline>
+        <outline text="Journals" title="Journals">
+            <outline type="rss" text="Latest Results" title="Latest Results" xmlUrl="http://link.springer.com/search.rss?facet-content-type=Article&amp;facet-journal-id=10439&amp;channel-name=Annals%20of%20Biomedical%20Engineering" htmlUrl="http://link.springer.com"/>
+            <outline type="rss" text="Infectious diseases : nature.com subject feeds" title="Infectious diseases : nature.com subject feeds" xmlUrl="http://www.nature.com/subjects/infectious-diseases.rss" htmlUrl="https://www.nature.com/subjects/infectious-diseases"/>
+            <outline type="rss" text="Nature Biomedical Engineering" title="Nature Biomedical Engineering" xmlUrl="http://feeds.nature.com/natbiomedeng/rss/current" htmlUrl="http://feeds.nature.com/natbiomedeng/rss/current"/>
+            <outline type="rss" text="Most Recent Articles: BioMedical Engineering OnLine" title="Most Recent Articles: BioMedical Engineering OnLine" xmlUrl="http://www.biomedical-engineering-online.com/latest/rss" htmlUrl="https://biomedical-engineering-online.biomedcentral.com"/>
+            <outline type="rss" text="Biomedical engineering : nature.com subject feeds" title="Biomedical engineering : nature.com subject feeds" xmlUrl="https://www.nature.com/subjects/biomedical-engineering.rss" htmlUrl="https://www.nature.com/subjects/biomedical-engineering"/>
+            <outline type="rss" text="Wiley: International Journal for Numerical Methods in Biomedical Engineering: Table of Contents" title="Wiley: International Journal for Numerical Methods in Biomedical Engineering: Table of Contents" xmlUrl="http://onlinelibrary.wiley.com/rss/journal/10.1002/(ISSN)2040-7947" htmlUrl="https://onlinelibrary.wiley.com/journal/20407947?af=R"/>
+            <outline type="rss" text="Physiological Measurement - latest papers" title="Physiological Measurement - latest papers" xmlUrl="http://iopscience.iop.org/0967-3334/?rss=1" htmlUrl="https://iopscience.iop.org/journal/rss/0967-3334"/>
+            <outline type="rss" text="Nature Machine Intelligence" title="Nature Machine Intelligence" xmlUrl="http://feeds.nature.com/natmachintell/rss/current" htmlUrl="http://feeds.nature.com/natmachintell/rss/current"/>
+        </outline>
+        <outline text="ieee" title="ieee">
+            <outline type="rss" text="Signal Processing, IEEE Transactions on" title="Signal Processing, IEEE Transactions on" xmlUrl="http://ieeexplore.ieee.org/rss/TOC78.XML" htmlUrl="http://ieeexplore.ieee.org"/>
+            <outline type="rss" text="IEEE Signal Processing Magazine - new TOC" title="IEEE Signal Processing Magazine - new TOC" xmlUrl="http://ieeexplore.ieee.org/rss/TOC79.XML" htmlUrl="http://ieeexplore.ieee.org"/>
+            <outline type="rss" text="IEEE Signal Processing Letters - new TOC" title="IEEE Signal Processing Letters - new TOC" xmlUrl="http://ieeexplore.ieee.org/rss/TOC97.XML" htmlUrl="http://ieeexplore.ieee.org"/>
+            <outline type="rss" text="IEEE Transactions on Biomedical Engineering - new TOC" title="IEEE Transactions on Biomedical Engineering - new TOC" xmlUrl="http://ieeexplore.ieee.org/rss/TOC10.XML" htmlUrl="http://ieeexplore.ieee.org"/>
+            <outline type="rss" text="ScienceDirect Publication" title="ScienceDirect Publication" xmlUrl="http://rss.sciencedirect.com/publication/science/6848" htmlUrl="http://www.sciencedirect.com"/>
+            <outline type="rss" text="IEEE Spectrum" title="IEEE Spectrum" xmlUrl="http://feeds2.feedburner.com/IeeeSpectrum" htmlUrl="https://spectrum.ieee.org/"/>
+            <outline type="rss" text="Inside Signal Processing eNewsletter" title="Inside Signal Processing eNewsletter" xmlUrl="http://signalprocessingsociety.org/newsletter/feed/" htmlUrl="http://signalprocessingsociety.org/newsletter"/>
+            <outline type="rss" text="Most Accessed Articles: BioMedical Engineering OnLine" title="Most Accessed Articles: BioMedical Engineering OnLine" xmlUrl="http://www.biomedical-engineering-online.com/rss/" htmlUrl="http://biomedical-engineering-online.biomedcentral.com"/>
+        </outline>
+        <outline text="Tensorflow" title="Tensorflow">
+            <outline type="rss" text="The TensorFlow Blog" title="The TensorFlow Blog" xmlUrl="https://blog.tensorflow.org/feeds/posts/default" htmlUrl="https://blog.tensorflow.org/"/>
+            <outline type="rss" text="TensorFlow" title="TensorFlow" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC0rqucBdTuFTjJiefW5t-IQ" htmlUrl="https://www.youtube.com/channel/UC0rqucBdTuFTjJiefW5t-IQ"/>
+        </outline>
+        <outline text="Data science" title="Data science">
+            <outline type="rss" text="NIPS" title="NIPS" xmlUrl="http://services.ceon.pl/dblpfeeds/conf/nips.xml" htmlUrl="http://dblp.uni-trier.de/db/conf/nips/index.html"/>
+            <outline type="rss" text="Deep Learning" title="Deep Learning" xmlUrl="http://deeplearning.net/feed/" htmlUrl="http://deeplearning.net"/>
+            <outline type="rss" text="InfoWorld" title="InfoWorld" xmlUrl="http://www.infoworld.com/index.rss" htmlUrl="https://www.infoworld.com"/>
+        </outline>
+        <outline type="rss" text="PhysioNet News" title="PhysioNet News" xmlUrl="http://www.physionet.org/feed.xml" htmlUrl="https://www.physionet.org/feed.xml"/>
+    </body>
+</opml>

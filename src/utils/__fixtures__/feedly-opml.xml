@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="1.0">
+    <head>
+        <title>Ikaro subscriptions in feedly Cloud</title>
+    </head>
+    <body>
+        <outline text="Machine-learning" title="Machine-learning">
+            <outline type="rss" text="DeepMind " title="DeepMind " xmlUrl="https://deepmind.com/blog/feed/basic/" htmlUrl="https://deepmind.google/blog/"/>
+            <outline type="rss" text="NeurIPS Blog" title="NeurIPS Blog" xmlUrl="https://blog.neurips.cc/feed/" htmlUrl="https://blog.neurips.cc"/>
+        </outline>
+        <outline type="rss" text="PhysioNet News" title="PhysioNet News" xmlUrl="http://www.physionet.org/feed.xml" htmlUrl="https://www.physionet.org/feed.xml"/>
+    </body>
+</opml>

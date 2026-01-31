@@ -1,5 +1,6 @@
-import { useState, useMemo } from 'react'
+import { useRef, useState, useMemo } from 'react'
 import { getFeedSources, addFeedSource, removeFeedSource } from '../store'
+import { parseOpmlXml } from '../utils/parseOpml'
 
 const CATALOG: { category: string; feeds: { name: string; url: string }[] }[] = [
   {
@@ -32,8 +33,29 @@ export default function SourcesTopics() {
   const [selectedCatalog, setSelectedCatalog] = useState<Set<string>>(new Set())
   const [customName, setCustomName] = useState('')
   const [customUrl, setCustomUrl] = useState('')
+  const [opmlError, setOpmlError] = useState<string | null>(null)
+  const opmlInputRef = useRef<HTMLInputElement>(null)
 
   const sources = useMemo(() => getFeedSources(), [refresh])
+
+  const handleOpmlImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    setOpmlError(null)
+    if (!file) return
+    try {
+      const text = await file.text()
+      const feeds = parseOpmlXml(text)
+      if (feeds.length === 0) {
+        setOpmlError('No feeds found in OPML file.')
+        return
+      }
+      feeds.forEach((f) => addFeedSource({ name: f.name, url: f.url, type: 'rss' }))
+      setRefresh((r) => r + 1)
+    } catch (err) {
+      setOpmlError(err instanceof Error ? err.message : 'Failed to import OPML.')
+    }
+  }
 
   const addFromCatalog = () => {
     CATALOG.flatMap((c) => c.feeds).forEach((f) => {
@@ -75,6 +97,14 @@ export default function SourcesTopics() {
       </p>
 
       <header style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center' }}>
+        <input
+          ref={opmlInputRef}
+          type="file"
+          accept=".opml,application/xml,text/xml"
+          onChange={handleOpmlImport}
+          style={{ display: 'none' }}
+          aria-hidden
+        />
         <button
           type="button"
           className="inkarc-btn inkarc-btn-primary"
@@ -82,7 +112,19 @@ export default function SourcesTopics() {
         >
           Add from catalog
         </button>
+        <button
+          type="button"
+          className="inkarc-btn"
+          onClick={() => opmlInputRef.current?.click()}
+        >
+          Import OPML File
+        </button>
       </header>
+      {opmlError && (
+        <p style={{ color: 'var(--inkarc-error, #c53030)', fontSize: '0.9rem', margin: 0 }}>
+          {opmlError}
+        </p>
+      )}
 
       {catalogOpen && (
         <div

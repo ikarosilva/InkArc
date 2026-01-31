@@ -14,6 +14,8 @@ export interface Article {
   inQueue: boolean
   shelfId?: string
   pdfStorageId?: string
+  /** When added from New and auto-fetch failed: URL for user to get PDF manually */
+  sourceUrl?: string
 }
 
 export type LibrarySortField =

@@ -17,6 +17,11 @@ import {
   getFeedReadIds,
   markFeedItemRead,
   markAllFeedItemsRead,
+  getSyncPayload,
+  loadSyncPayload,
+  getArticles,
+  getShelves,
+  getFeedSources,
 } from './store'
 
 const FEED_ITEMS_KEY = 'inkarc-feed-items'
@@ -89,5 +94,46 @@ describe('Feed Refresh', () => {
     markAllFeedItemsRead()
     expect(getFeedReadIds()).toContain('a')
     expect(getFeedReadIds()).toContain('b')
+  })
+})
+
+describe('Sync payload', () => {
+  beforeEach(() => {
+    localStorage.clear()
+  })
+
+  it('getSyncPayload returns library, shelves, feedSources, feedItems, feedReadIds, notes', () => {
+    const payload = getSyncPayload()
+    expect(payload).toHaveProperty('library')
+    expect(payload).toHaveProperty('shelves')
+    expect(payload).toHaveProperty('feedSources')
+    expect(payload).toHaveProperty('feedItems')
+    expect(payload).toHaveProperty('feedReadIds')
+    expect(payload).toHaveProperty('notes')
+    expect(Array.isArray(payload.library)).toBe(true)
+    expect(Array.isArray(payload.shelves)).toBe(true)
+    expect(Array.isArray(payload.feedSources)).toBe(true)
+    expect(Array.isArray(payload.feedItems)).toBe(true)
+    expect(Array.isArray(payload.feedReadIds)).toBe(true)
+    expect(typeof payload.notes).toBe('object')
+  })
+
+  it('loadSyncPayload overwrites local data', () => {
+    addFeedItems([{ id: 'x', sourceId: 's', title: 'X', date: new Date().toISOString() }])
+    expect(getFeedItems()).toHaveLength(1)
+
+    loadSyncPayload({
+      library: [],
+      shelves: [{ id: 'queue', name: 'Queue' }],
+      feedSources: [],
+      feedItems: [],
+      feedReadIds: [],
+      notes: {},
+    })
+    expect(getArticles()).toEqual([])
+    expect(getFeedItems()).toEqual([])
+    expect(getFeedReadIds()).toEqual([])
+    expect(getShelves()).toHaveLength(1)
+    expect(getFeedSources()).toEqual([])
   })
 })

@@ -8,7 +8,7 @@
   --inkarc-border: #2a2a2e;
   --inkarc-text: #e4e4e7;
   --inkarc-muted: #71717a;
-  --inkarc-accent: #7c3aed;
+  --inkarc-accent: #2563eb;
 }
 
 body {
@@ -26,25 +26,36 @@ body {
 .inkarc-btn {
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--inkarc-border);
-  border-radius: 6px;
-  background: var(--inkarc-sidebar);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #1e1e22 0%, #16161a 100%);
   color: var(--inkarc-text);
   font: inherit;
   cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
 }
 
 .inkarc-btn:hover {
-  background: var(--inkarc-border);
+  background: linear-gradient(180deg, #25252a 0%, #1a1a1e 100%);
+  transform: translateY(-1px);
+}
+
+.inkarc-btn:active {
+  transform: translateY(0);
 }
 
 .inkarc-btn-primary {
-  background: var(--inkarc-accent);
-  border-color: var(--inkarc-accent);
+  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 50%, #1d4ed8 100%);
+  border-color: #1d4ed8;
   color: #fff;
 }
 
 .inkarc-btn-primary:hover {
   filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.inkarc-btn-primary:active {
+  transform: translateY(0);
 }
 
 .inkarc-btn-active {
@@ -54,6 +65,7 @@ body {
 .inkarc-btn-sm {
   padding: 0.25rem 0.5rem;
   font-size: 0.85rem;
+  border-radius: 10px;
 }
 
 .inkarc-btn-danger {
@@ -63,6 +75,11 @@ body {
 
 .inkarc-btn-danger:hover {
   background: rgba(248, 113, 113, 0.15);
+  transform: translateY(-1px);
+}
+
+.inkarc-btn-danger:active {
+  transform: translateY(0);
 }
 
 .inkarc-select {

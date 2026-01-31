@@ -213,7 +213,7 @@ export function getArticleIdsWithNotes(): string[] {
   return Object.keys(getNotesMap()).filter((id) => (getNotesMap()[id] ?? '').trim().length > 0)
 }
 
-/** Removes all app data from localStorage (library, shelves, feed sources, feed items, read state, notes). */
+/** Removes all app data from localStorage (library, shelves, feed sources, feed items, read state, notes, last-synced). */
 export function factoryResetLocalStorage(): void {
   localStorage.removeItem(LIBRARY_KEY)
   localStorage.removeItem(SHELVES_KEY)
@@ -221,4 +221,36 @@ export function factoryResetLocalStorage(): void {
   localStorage.removeItem(FEED_ITEMS_KEY)
   localStorage.removeItem(FEED_READ_IDS_KEY)
   localStorage.removeItem(ARTICLE_NOTES_KEY)
+  localStorage.removeItem('inkarc-last-synced')
+  localStorage.removeItem('inkarc-sync-status')
+}
+
+// Sync payload: all data needed for Google Drive sync (localStorage + PDF refs; PDF blobs uploaded separately)
+export type SyncPayload = {
+  library: Article[]
+  shelves: Shelf[]
+  feedSources: FeedSource[]
+  feedItems: FeedItem[]
+  feedReadIds: string[]
+  notes: Record<string, string>
+}
+
+export function getSyncPayload(): SyncPayload {
+  return {
+    library: getArticles(),
+    shelves: getShelves(),
+    feedSources: getFeedSources(),
+    feedItems: getFeedItems(),
+    feedReadIds: getFeedReadIds(),
+    notes: getNotesMap(),
+  }
+}
+
+export function loadSyncPayload(payload: SyncPayload): void {
+  save(LIBRARY_KEY, payload.library ?? [])
+  save(SHELVES_KEY, payload.shelves ?? [])
+  save(FEED_SOURCES_KEY, payload.feedSources ?? [])
+  save(FEED_ITEMS_KEY, payload.feedItems ?? [])
+  save(FEED_READ_IDS_KEY, payload.feedReadIds ?? [])
+  save(ARTICLE_NOTES_KEY, payload.notes ?? {})
 }

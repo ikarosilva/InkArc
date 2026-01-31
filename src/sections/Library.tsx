@@ -307,13 +307,26 @@ export default function Library({
                   {notesPreview(getArticleNotes(a.id))}
                 </td>
                 <td>
-                  <button
-                    type="button"
-                    className="inkarc-btn inkarc-btn-sm"
-                    onClick={() => onOpenReader(a.id)}
-                  >
-                    Open Reader
-                  </button>
+                  {a.pdfStorageId && (
+                    <button
+                      type="button"
+                      className="inkarc-btn inkarc-btn-sm"
+                      onClick={() => onOpenReader(a.id)}
+                    >
+                      Open Reader
+                    </button>
+                  )}
+                  {a.sourceUrl && !a.pdfStorageId && (
+                    <a
+                      href={a.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inkarc-btn inkarc-btn-sm"
+                      style={{ textDecoration: 'none', color: 'inherit', marginRight: '0.25rem' }}
+                    >
+                      Open URL
+                    </a>
+                  )}
                   <button
                     type="button"
                     className="inkarc-btn inkarc-btn-sm inkarc-btn-danger"
@@ -409,13 +422,26 @@ function ArticleCard({
         </select>
       </div>
       <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem' }}>
-        <button
-          type="button"
-          className="inkarc-btn inkarc-btn-primary inkarc-btn-sm"
-          onClick={onOpenReader}
-        >
-          Open Reader
-        </button>
+        {article.pdfStorageId && (
+          <button
+            type="button"
+            className="inkarc-btn inkarc-btn-primary inkarc-btn-sm"
+            onClick={onOpenReader}
+          >
+            Open Reader
+          </button>
+        )}
+        {article.sourceUrl && !article.pdfStorageId && (
+          <a
+            href={article.sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inkarc-btn inkarc-btn-primary inkarc-btn-sm"
+            style={{ textDecoration: 'none', color: 'inherit' }}
+          >
+            Open URL / Get PDF
+          </a>
+        )}
         <button
           type="button"
           className="inkarc-btn inkarc-btn-sm inkarc-btn-danger"

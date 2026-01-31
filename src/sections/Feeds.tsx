@@ -6,44 +6,59 @@ import {
   getFeedReadIds,
   markFeedItemRead,
   markAllFeedItemsRead,
+  addArticle,
 } from '../store'
+import { savePdf } from '../pdfStore'
+import { tryFetchPdfAsBlob } from '../utils/fetchPdf'
+import { fetchFeedItems } from '../utils/fetchRss'
 import type { FeedItem } from '../types'
 
-const MOCK_PLACEHOLDER_ID = 'mock-placeholder'
+const DEFAULT_QUEUE_ID = 'queue'
 
 export default function Feeds() {
   const [refreshing, setRefreshing] = useState(false)
   const [refresh, setRefresh] = useState(0)
   const [error, setError] = useState<string | null>(null)
-  const [items, setItems] = useState<FeedItem[]>(() => getFeedItems())
   const [showRead, setShowRead] = useState(false)
-  const sources = useMemo(() => getFeedSources(), [refresh])
+  const [selectedItem, setSelectedItem] = useState<FeedItem | null>(null)
+  const [addingToLibrary, setAddingToLibrary] = useState(false)
+  const items = useMemo(() => getFeedItems(), [refresh])
   const readIds = useMemo(() => new Set(getFeedReadIds()), [refresh])
   const unreadItems = useMemo(() => items.filter((i) => !readIds.has(i.id)), [items, readIds])
   const visibleItems = showRead ? items : unreadItems
 
-  const handleRefresh = useCallback(() => {
+  const handleRefresh = useCallback(async () => {
     setError(null)
     setRefreshing(true)
-    setTimeout(() => {
-      try {
-        const mockItems: FeedItem[] = [
-          {
-            id: MOCK_PLACEHOLDER_ID,
-            sourceId: 'mock',
-            title: 'Sample feed item (Refresh not connected)',
-            snippet: 'Configure Channels to add RSS feeds, authors, and citation tracking.',
-            date: new Date().toISOString(),
-          },
-        ]
-        addFeedItems(mockItems)
-        setItems(getFeedItems())
-      } catch (e) {
-        setError(e instanceof Error ? e.message : 'Refresh failed')
-      } finally {
-        setRefreshing(false)
+    try {
+      const sources = getFeedSources().filter((s) => s.type === 'rss')
+      if (sources.length === 0) {
+        setError('No RSS feeds configured. Add feeds in Channels, then try Refresh again.')
+        return
       }
-    }, 800)
+      const results = await Promise.allSettled(
+        sources.map((s) => fetchFeedItems(s.url, s.id))
+      )
+      const allItems: FeedItem[] = []
+      let failed = 0
+      results.forEach((r) => {
+        if (r.status === 'fulfilled') allItems.push(...r.value)
+        else failed++
+      })
+      if (allItems.length > 0) {
+        addFeedItems(allItems)
+        setRefresh((r) => r + 1)
+      }
+      if (failed > 0 && allItems.length === 0) {
+        setError('Could not fetch any feeds (CORS or network). Try adding feeds that allow cross-origin requests.')
+      } else if (failed > 0) {
+        setError(`Fetched ${allItems.length} items; ${failed} feed(s) failed (CORS or network).`)
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Refresh failed')
+    } finally {
+      setRefreshing(false)
+    }
   }, [])
 
   const handleMarkRead = useCallback((id: string) => {
@@ -55,6 +70,53 @@ export default function Feeds() {
     markAllFeedItemsRead()
     setRefresh((r) => r + 1)
   }, [])
+
+  const handleAddToLibrary = useCallback(
+    async (item: FeedItem) => {
+      const url = item.link?.trim()
+      setAddingToLibrary(true)
+      setError(null)
+      try {
+        if (url) {
+          const blob = await tryFetchPdfAsBlob(url)
+          if (blob) {
+            const pdfStorageId = crypto.randomUUID()
+            await savePdf(pdfStorageId, blob)
+            addArticle({
+              title: item.title,
+              authors: '',
+              inQueue: false,
+              shelfId: DEFAULT_QUEUE_ID,
+              pdfStorageId,
+            })
+          } else {
+            addArticle({
+              title: item.title,
+              authors: '',
+              inQueue: false,
+              shelfId: DEFAULT_QUEUE_ID,
+              sourceUrl: url,
+            })
+          }
+        } else {
+          addArticle({
+            title: item.title,
+            authors: '',
+            inQueue: false,
+            shelfId: DEFAULT_QUEUE_ID,
+          })
+        }
+        setSelectedItem(null)
+        markFeedItemRead(item.id)
+        setRefresh((r) => r + 1)
+      } catch (e) {
+        setError(e instanceof Error ? e.message : 'Add to library failed')
+      } finally {
+        setAddingToLibrary(false)
+      }
+    },
+    []
+  )
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -81,37 +143,6 @@ export default function Feeds() {
       {error && (
         <p style={{ color: 'var(--inkarc-error, #c53030)', fontSize: '0.9rem', margin: 0 }}>
           {error}
-        </p>
-      )}
-
-      {sources.length > 0 && (
-        <section>
-          <h3 style={{ fontSize: '0.95rem', marginBottom: '0.5rem', color: 'var(--inkarc-muted)' }}>
-            Monitoring
-          </h3>
-          <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-            {sources.map((s) => (
-              <li
-                key={s.id}
-                style={{
-                  padding: '0.5rem 0',
-                  borderBottom: '1px solid var(--inkarc-border)',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                }}
-              >
-                <span>{s.name}</span>
-                <span className="inkarc-tag">{s.type}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {sources.length === 0 && (
-        <p style={{ color: 'var(--inkarc-muted)' }}>
-          No feeds configured. Add RSS feeds, authors, and citation targets in Channels.
         </p>
       )}
 
@@ -163,6 +194,7 @@ export default function Feeds() {
           <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
             {visibleItems.map((i) => {
               const isRead = readIds.has(i.id)
+              const isSelected = selectedItem?.id === i.id
               return (
                 <li
                   key={i.id}
@@ -176,7 +208,10 @@ export default function Feeds() {
                     flexDirection: 'column',
                     gap: '0.5rem',
                     opacity: isRead ? 0.75 : 1,
+                    cursor: 'pointer',
+                    borderColor: isSelected ? 'var(--inkarc-accent)' : undefined,
                   }}
+                  onClick={() => setSelectedItem(isSelected ? null : i)}
                 >
                   <div style={{ flex: 1 }}>
                     {isRead && (
@@ -195,14 +230,36 @@ export default function Feeds() {
                     </span>
                   </div>
                   {!isRead && (
-                    <button
-                      type="button"
-                      className="inkarc-btn"
-                      style={{ alignSelf: 'flex-start', fontSize: '0.85rem' }}
-                      onClick={() => handleMarkRead(i.id)}
-                    >
-                      Mark as read
-                    </button>
+                    <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }} onClick={(e) => e.stopPropagation()}>
+                      <button
+                        type="button"
+                        className="inkarc-btn inkarc-btn-primary"
+                        style={{ fontSize: '0.85rem' }}
+                        disabled={addingToLibrary}
+                        onClick={() => handleAddToLibrary(i)}
+                      >
+                        {addingToLibrary && selectedItem?.id === i.id ? 'Adding…' : 'Add to Library'}
+                      </button>
+                      <button
+                        type="button"
+                        className="inkarc-btn"
+                        style={{ fontSize: '0.85rem' }}
+                        onClick={() => handleMarkRead(i.id)}
+                      >
+                        Mark as read
+                      </button>
+                      {i.link && (
+                        <a
+                          href={i.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inkarc-btn"
+                          style={{ fontSize: '0.85rem', textDecoration: 'none', color: 'inherit' }}
+                        >
+                          Open URL
+                        </a>
+                      )}
+                    </div>
                   )}
                 </li>
               )
@@ -210,6 +267,44 @@ export default function Feeds() {
           </ul>
         )}
       </section>
+
+      {selectedItem && (
+        <section
+          className="inkarc-card"
+          style={{
+            position: 'sticky',
+            bottom: 0,
+            padding: '1rem',
+            border: '1px solid var(--inkarc-border)',
+            borderRadius: 8,
+            background: 'var(--inkarc-sidebar)',
+          }}
+        >
+          <h4 style={{ margin: '0 0 0.5rem', fontSize: '0.95rem' }}>Preview</h4>
+          <strong>{selectedItem.title}</strong>
+          {selectedItem.snippet && (
+            <p style={{ margin: '0.25rem 0 0.5rem', color: 'var(--inkarc-muted)', fontSize: '0.9rem' }}>
+              {selectedItem.snippet}
+            </p>
+          )}
+          <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--inkarc-muted)' }}>
+            {selectedItem.link ? 'Add to Library will try to fetch the PDF; if that fails, a library card with Open URL will be created.' : 'No link — Add to Library creates a card without PDF.'}
+          </p>
+          <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.75rem', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="inkarc-btn inkarc-btn-primary"
+              disabled={addingToLibrary}
+              onClick={() => handleAddToLibrary(selectedItem)}
+            >
+              {addingToLibrary ? 'Adding…' : 'Add to Library'}
+            </button>
+            <button type="button" className="inkarc-btn" onClick={() => setSelectedItem(null)}>
+              Close
+            </button>
+          </div>
+        </section>
+      )}
     </div>
   )
 }

@@ -16,16 +16,24 @@
     "New": {
       "id": "research_feeds",
       "name": "New",
-      "context": "Unified tracking: RSS feeds, authors (Scholar API), and paper citations (Scholar API)",
-      "functionality": "New tracks three sources: (1) Any RSS feeds selected in Channels → Monitoring Feeds; (2) Authors added in Manage Targets, queried via Scholar-style search (Semantic Scholar / Gemini grounding) for new publications; (3) Papers from the library marked for citation tracking, queried via Scholar-style search for new forward-citations. Manage Targets shows RSS feeds you are monitoring, tracked authors, and followed literature. Refresh runs a live sweep for author and citation updates.",
-      "model": "gemini-3-flash-preview",
-      "grounding": "googleSearch",
+      "context": "PDF-oriented discovery: RSS or other streams that provide links to PDFs (or pages offering PDFs) that can be added to the library.",
+      "functionality": "New shows items from feeds configured in Channels. Feeds should be chosen so that items are links to PDFs (or to pages that offer a PDF). Clicking an item opens a brief preview: title and summary of the content. The user can then add the item to the library. Add to Library attempts to fetch the PDF from the item link automatically; if that succeeds, the PDF is stored in IndexedDB and an article card is created with the PDF attached. If automatic fetch is not possible (e.g. paywall, auth, CORS, or not a direct PDF link), an article card is still created with the source URL and an action for the user to manually get the PDF (e.g. Open URL).",
+      "intent": "New is the intake layer for the library: discover PDF-capable streams, preview, then one-click add (auto PDF when possible, manual fallback otherwise).",
       "triggers": [
         {
           "action": "Refresh",
-          "functionality": "Sweeps for new publications by tracked authors and new citations for followed papers using Scholar-style search (Gemini grounding). RSS feeds are configured in Channels and listed in New for visibility.",
-          "service_method": "geminiService.getRadarUpdates",
+          "functionality": "Fetches new items from configured feeds (RSS/streams). Items are expected to be PDF links or PDF-offering pages.",
           "ui_location": "New Tab -> Top Header"
+        },
+        {
+          "action": "Click item",
+          "functionality": "Opens a preview panel with title, summary (snippet), and an Add to Library button.",
+          "ui_location": "New Tab -> Updates list -> item row/card"
+        },
+        {
+          "action": "Add to Library",
+          "functionality": "Tries to fetch the item link as a PDF. If successful: store PDF in IndexedDB, create article with pdfStorageId. If not (fetch failed, not PDF, CORS, etc.): create article with sourceUrl and no pdfStorageId; Library will show Open URL / Get PDF for the user to obtain the PDF manually.",
+          "ui_location": "New Tab -> Item preview panel"
         }
       ]
     },
@@ -83,9 +91,10 @@
       "id": "library_management",
       "name": "Scientific Library",
       "context": "Organized Ingestion and Sovereignty",
-      "functionality": "Article cards provide shelf management and Open Reader only. No audio, TTS, or headphones/listen action. Library can be viewed as cards or as a sortable list (table-like view) for spreadsheet-style triage. Shelves are lists of article cards; default shelf is Queue. PDFs are stored in IndexedDB; articles reference them via pdfStorageId and are readable in the Reader.",
+      "functionality": "Article cards provide shelf management and Open Reader only. No audio, TTS, or headphones/listen action. Library can be viewed as cards or as a sortable list (table-like view) for spreadsheet-style triage. Shelves are lists of article cards; default shelf is Queue. PDFs are stored in IndexedDB; articles reference them via pdfStorageId and are readable in the Reader. Articles added from New without an auto-fetched PDF have sourceUrl; the card shows Open URL / Get PDF so the user can manually obtain and add the PDF.",
       "triggers": [
         { "action": "Add Paper", "functionality": "Loads a local PDF file into the library. PDF is stored in IndexedDB; article gets pdfStorageId. New papers go to the default Queue shelf. Card is readable in the Reader.", "ui_location": "Library Section -> Header" },
+        { "action": "Open URL / Get PDF", "functionality": "For articles that have sourceUrl but no pdfStorageId (added from New when auto-fetch failed). Opens the source URL in a new tab so the user can download the PDF manually; user can then Add Paper to attach the file to the same or a new article.", "ui_location": "Library Section -> Article card (when sourceUrl present, no PDF)" },
         { "action": "Shelves", "functionality": "Shelves are lists of article cards. Default shelf is Queue. Button opens filter-by-shelf (All, Queue, or any custom shelf) and Add shelf. Library list can be filtered by shelf and sorted by Shelf (or Date Added, Rating, Topic, Queue, Author, Publication Date). Article cards show shelf and allow moving to another shelf.", "ui_location": "Library Section -> Header (after Add Paper)" },
         { "action": "Delete Paper", "functionality": "Removes a paper from the local Scientific Library after explicit user confirmation. Local-only; PDF blob is removed from IndexedDB.", "ui_location": "Library Section -> Article Card -> More/Delete" },
         { "action": "Toggle Library View", "functionality": "Switches between card/grid view and Excel-style list view.", "ui_location": "Library Section -> View Toggle (Cards/List)" },
@@ -99,19 +108,22 @@
     "Channels": {
       "id": "feed_sources",
       "name": "Channels",
-      "context": "RSS / feed configuration (Channels → Monitoring Feeds)",
-      "functionality": "Users configure which RSS feeds are monitored. Curated catalog and manual add by URL are available.",
+      "context": "RSS / feed configuration for PDF-oriented streams (Channels → Monitoring Feeds)",
+      "functionality": "Users configure which RSS or other streams are monitored in New. Feeds should provide links to PDFs (or pages offering PDFs). Curated catalog and manual add by URL are available.",
       "triggers": [
         { "action": "Add from catalog", "functionality": "Opens a modal with a categorized checklist of curated RSS feeds (science, tech, ML). User selects feeds and adds them to Monitoring Feeds.", "ui_location": "Channels → Monitoring Feeds → Add from catalog" },
+        { "action": "Import OPML File", "functionality": "User selects an OPML file (exported from Feedly, Inoreader, etc.). All feeds in the file are parsed and added to Monitoring Feeds.", "ui_location": "Channels → Monitoring Feeds → Import OPML File (next to Add from catalog)" },
         { "action": "Add Custom RSS/JSON Feed", "functionality": "User pastes any RSS/Atom URL. Enter feed name and URL, then Add New Source.", "ui_location": "Channels → Monitoring Feeds → Add Custom RSS/JSON Feed" }
       ],
       "ui_location": "Sidebar → Channels → Monitoring Feeds tab"
     },
     "Settings": {
-      "context": "App configuration",
-      "functionality": "Factory reset deletes all user app data (library, shelves, channels, feed items, notes, stored PDFs). App reloads with empty state. Sidebar collapse remains on the sidebar right edge.",
+      "context": "App configuration and sync",
+      "functionality": "Google Drive sync: sign in with Google to upload or download library, shelves, channels, feed items, notes, and PDFs to/from Drive App Data (hidden per-user storage). Upload replaces remote; download replaces local and reloads. Sync status is shown: last success timestamp and last failure timestamp plus failure message (persisted). Factory reset deletes all user app data (library, shelves, channels, feed items, notes, stored PDFs). App reloads with empty state.",
       "triggers": [
-        { "action": "Factory reset", "functionality": "Deletes all user app data after confirmation. Clears localStorage (library, shelves, feed sources, feed items, notes) and IndexedDB (PDF blobs). Reloads the app.", "ui_location": "Settings Section" }
+        { "action": "Upload to Drive", "functionality": "Gets Google access token (sign-in popup), then uploads full sync payload (inkarc-data.json) and all PDF blobs to Drive App Data. On success, last-synced time is stored; on failure, last failure time and message are stored.", "ui_location": "Settings → Google Drive sync" },
+        { "action": "Download from Drive", "functionality": "Gets Google access token, downloads inkarc-data.json and all PDFs from Drive App Data, replaces local data and IndexedDB, then reloads the app. On failure, last failure time and message are stored.", "ui_location": "Settings → Google Drive sync" },
+        { "action": "Factory reset", "functionality": "Deletes all user app data after confirmation. Clears localStorage (library, shelves, feed sources, feed items, notes, sync status) and IndexedDB (PDF blobs). Reloads the app.", "ui_location": "Settings → Factory reset" }
       ]
     },
     "System Logs": {
@@ -126,9 +138,9 @@
     }
   },
   "infrastructure": {
-    "persistence": "localStorage (dbService)",
+    "persistence": "localStorage (library, shelves, channels, feed items, read state, notes); single source of truth locally.",
     "pdf_storage": "IndexedDB (inkarc-pdfs) for PDF blobs; articles reference by pdfStorageId",
-    "security": "AES-GCM 256-bit Client-side encryption (cloudSyncService)",
+    "sync": "Google Drive App Data (optional). Upload/Download in Settings. Data stored as inkarc-data.json plus pdf-{id} files in appDataFolder. Requires VITE_GOOGLE_CLIENT_ID (OAuth 2.0 Web client with Drive API, scope drive.appdata).",
     "export_formats": ["JSON", "BibTeX", "Markdown"]
   }
 }
